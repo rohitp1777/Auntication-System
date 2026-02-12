@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Secure Auth System</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      width: 360px;
+      padding: 30px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      color: white;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #00f2fe;
+    }
+
+    .danger {
+      background: #ff4d4d;
+      color: white;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    #status {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h2>Secure Auth</h2>
+
+    <input id="email" placeholder="Email" />
+    <input id="password" type="password" placeholder="Password" />
+
+    <button class="primary" onclick="register()">Register</button>
+    <button class="primary" onclick="login()">Login</button>
+    <button class="primary hidden" id="dashboardBtn" onclick="dashboard()">Dashboard</button>
+    <button class="danger hidden" id="logoutBtn" onclick="logout()">Logout</button>
+
+    <div id="status"></div>
+  </div>
+
+<script>
+  const API = "http://127.0.0.1:8000";
+
+  function setStatus(msg, ok = true) {
+    const s = document.getElementById("status");
+    s.style.color = ok ? "#00ff9d" : "#ffb3b3";
+    s.innerText = msg;
+  }
+
+  async function register() {
+    const email = email.value;
+    const password = password.value;
+
+    const res = await fetch(API + "/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+    setStatus(data.message || data.detail, res.ok);
+  }
+
+  async function login() {
+    const email = email.value;
+    const password = password.value;
+
+    const res = await fetch(API + "/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      setStatus("Login successful ✅");
+      document.getElementById("dashboardBtn").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+    } else {
+      setStatus(data.detail, false);
+    }
+  }
+
+  async function dashboard() {
+    const res = await fetch(API + "/dashboard");
+    const data = await res.json();
+
+    if (res.ok) {
+      setStatus("Welcome User ID: " + data.user_id);
+    } else {
+      setStatus("Not authenticated ❌", false);
+    }
+  }
+
+  async function logout() {
+    await fetch(API + "/logout", { method: "POST" });
+
+    setStatus("Logged out successfully");
+    document.getElementById("dashboardBtn").classList.add("hidden");
+    document.getElementById("logoutBtn").classList.add("hidden");
+  }
+</script>
+
+</body>
+</html>
